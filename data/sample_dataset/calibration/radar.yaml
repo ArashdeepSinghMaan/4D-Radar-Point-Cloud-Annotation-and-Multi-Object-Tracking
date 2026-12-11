@@ -1,0 +1,34 @@
+frame_id: radar_front
+parent_frame: base_link
+translation:
+  x: 3.6
+  y: 0.0
+  z: 0.6
+rotation_rpy:
+- 0.0
+- 0.0
+- 0.0
+frame_rate_hz: 10.0
+max_range: 100.0
+fov_azimuth_deg: 60.0
+fov_elevation_deg: 15.0
+noise:
+  sigma_range: 0.1
+  sigma_azimuth_deg: 0.6
+  sigma_elevation_deg: 1.5
+  sigma_radial_velocity: 0.08
+point_fields:
+- x
+- y
+- z
+- range
+- azimuth
+- elevation
+- radial_velocity
+- rcs
+- snr
+- timestamp
+conventions:
+  radial_velocity: positive = moving away from the sensor
+  azimuth: atan2(y, x), counter-clockwise positive
+  units: SI, angles in rad, RCS in dBsm, SNR in dB

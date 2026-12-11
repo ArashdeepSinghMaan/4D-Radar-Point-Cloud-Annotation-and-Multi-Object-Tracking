@@ -1,0 +1,246 @@
+{
+  "schema_version": "1.0",
+  "classes": [
+    "Car",
+    "Truck",
+    "Bus",
+    "Motorcycle",
+    "Bicycle",
+    "Pedestrian",
+    "StaticObject",
+    "Unknown"
+  ],
+  "scenes": [
+    {
+      "sequence": "sequence_001",
+      "split": "train",
+      "scene_type": "highway",
+      "seed": 1,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 10122,
+      "annotated_tracks": 47,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_002",
+      "split": "train",
+      "scene_type": "urban",
+      "seed": 1,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 14750,
+      "annotated_tracks": 68,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_003",
+      "split": "train",
+      "scene_type": "intersection",
+      "seed": 1,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 11125,
+      "annotated_tracks": 30,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_004",
+      "split": "train",
+      "scene_type": "highway",
+      "seed": 2,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 10728,
+      "annotated_tracks": 44,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_005",
+      "split": "train",
+      "scene_type": "urban",
+      "seed": 2,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 14576,
+      "annotated_tracks": 60,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_006",
+      "split": "train",
+      "scene_type": "intersection",
+      "seed": 2,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 12276,
+      "annotated_tracks": 30,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_007",
+      "split": "train",
+      "scene_type": "highway",
+      "seed": 3,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 9917,
+      "annotated_tracks": 46,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_008",
+      "split": "train",
+      "scene_type": "urban",
+      "seed": 3,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 15272,
+      "annotated_tracks": 67,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_009",
+      "split": "train",
+      "scene_type": "intersection",
+      "seed": 3,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 12264,
+      "annotated_tracks": 29,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_010",
+      "split": "val",
+      "scene_type": "highway",
+      "seed": 11,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 10901,
+      "annotated_tracks": 44,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_011",
+      "split": "val",
+      "scene_type": "urban",
+      "seed": 11,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 15400,
+      "annotated_tracks": 67,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_012",
+      "split": "val",
+      "scene_type": "intersection",
+      "seed": 11,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 11617,
+      "annotated_tracks": 29,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_013",
+      "split": "test",
+      "scene_type": "highway",
+      "seed": 21,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 10137,
+      "annotated_tracks": 42,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_014",
+      "split": "test",
+      "scene_type": "urban",
+      "seed": 21,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 15058,
+      "annotated_tracks": 64,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_015",
+      "split": "test",
+      "scene_type": "intersection",
+      "seed": 21,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 11470,
+      "annotated_tracks": 30,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_016",
+      "split": "test",
+      "scene_type": "highway",
+      "seed": 22,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 11619,
+      "annotated_tracks": 46,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_017",
+      "split": "test",
+      "scene_type": "urban",
+      "seed": 22,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 14633,
+      "annotated_tracks": 62,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_018",
+      "split": "test",
+      "scene_type": "intersection",
+      "seed": 22,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 11530,
+      "annotated_tracks": 25,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_019",
+      "split": "test",
+      "scene_type": "highway",
+      "seed": 23,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 10925,
+      "annotated_tracks": 45,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_020",
+      "split": "test",
+      "scene_type": "urban",
+      "seed": 23,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 14530,
+      "annotated_tracks": 60,
+      "weather": "clear"
+    },
+    {
+      "sequence": "sequence_021",
+      "split": "test",
+      "scene_type": "intersection",
+      "seed": 23,
+      "frames": 150,
+      "duration_s": 15.0,
+      "points": 12245,
+      "annotated_tracks": 29,
+      "weather": "clear"
+    }
+  ]
+}
