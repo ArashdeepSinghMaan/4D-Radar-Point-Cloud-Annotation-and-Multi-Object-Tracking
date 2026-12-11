@@ -1,0 +1,47 @@
+loaded 9 train / 9 test sequences (46.0s)
+classifier trained on 12471 clusters
+{
+ "all": {
+  "det_precision": 0.7374,
+  "det_recall": 0.7348,
+  "det_F1": 0.7361,
+  "MOTA": 0.4703,
+  "MOTP_m": 0.4967,
+  "IDF1": 0.6327,
+  "HOTA": 0.4718,
+  "DetA": 0.4059,
+  "AssA": 0.5538,
+  "IDSW": 178,
+  "Frag": 231,
+  "velocity_MAE": 0.5987,
+  "static_dynamic_accuracy": 0.9349
+ },
+ "dynamic": {
+  "det_precision": 0.7409,
+  "det_recall": 0.6322,
+  "det_F1": 0.6822,
+  "MOTA": 0.4285,
+  "MOTP_m": 0.4845,
+  "IDF1": 0.6029,
+  "HOTA": 0.4609,
+  "DetA": 0.384,
+  "AssA": 0.5588,
+  "IDSW": 122,
+  "Frag": 176,
+  "velocity_MAE": 0.6662,
+  "static_dynamic_accuracy": 1.0
+ },
+ "ego_velocity_error_mean": 0.1176,
+ "latency_ms_mean": 12.88
+}
+latency: 78.6 FPS, total mean 12.69 ms
+[  0.0s] full pipeline: MOTA(dyn)=0.428 HOTA(dyn)=0.461 IDF1(dyn)=0.603
+[ 31.2s] DBSCAN without Doppler (x,y,z only): MOTA(dyn)=0.408 HOTA(dyn)=0.402 IDF1(dyn)=0.550
+[ 28.3s] no ego-motion compensation: MOTA(dyn)=-0.280 HOTA(dyn)=0.115 IDF1(dyn)=0.181
+[ 26.7s] ego velocity from odometry only: MOTA(dyn)=0.438 HOTA(dyn)=0.462 IDF1(dyn)=0.607
+[ 30.8s] ego velocity from Doppler only (no odometry prior): MOTA(dyn)=0.283 HOTA(dyn)=0.379 IDF1(dyn)=0.492
+[ 19.8s] tracker without Doppler measurement: MOTA(dyn)=0.318 HOTA(dyn)=0.401 IDF1(dyn)=0.538
+[ 21.0s] tracker with heading re-fit of boxes: MOTA(dyn)=0.428 HOTA(dyn)=0.468 IDF1(dyn)=0.602
+[ 12.8s] no classifier (no background rejection): MOTA(dyn)=0.265 HOTA(dyn)=0.274 IDF1(dyn)=0.529
+[ 19.6s] min_hits = 1 (no confirmation delay): MOTA(dyn)=0.405 HOTA(dyn)=0.460 IDF1(dyn)=0.598
+all done in 295s

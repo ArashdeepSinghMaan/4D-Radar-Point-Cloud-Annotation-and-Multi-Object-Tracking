@@ -1,0 +1,418 @@
+{
+  "detection_all": {
+    "TP": 7760,
+    "FP": 2763,
+    "FN": 2800,
+    "precision": 0.737432291171719,
+    "recall": 0.7348484848484849,
+    "F1": 0.7361381207608024,
+    "mean_IoU3D": 0.49370664845854506,
+    "IoU3D_at_0_25": 0.7948453608247422,
+    "class_accuracy": 0.9356958762886598,
+    "range_MAE": 0.27201014434578763,
+    "radial_velocity_MAE": 0.23826545908975122,
+    "static_dynamic_accuracy": 0.9036082474226804,
+    "recall_per_class": {
+      "Bicycle": 0.8505747126436781,
+      "Bus": 0.48258706467661694,
+      "Car": 0.7243194192377496,
+      "Motorcycle": 0.6178861788617886,
+      "Pedestrian": 0.8413699864803966,
+      "StaticObject": 0.7941869599371564,
+      "Truck": 0.2603092783505155
+    }
+  },
+  "tracking_all": {
+    "MOTA": 0.47026515151515147,
+    "MOTP_m": 0.496704877243187,
+    "IDF1": 0.6326777609682299,
+    "IDSW": 178,
+    "Frag": 231,
+    "FP": 2063,
+    "FN": 3353,
+    "GT": 10560,
+    "MT": 116,
+    "ML": 137,
+    "GT_tracks": 385,
+    "pred_tracks": 470,
+    "velocity_MAE": 0.5987166431187714,
+    "speed_MAE": 0.3653126749990238,
+    "static_dynamic_accuracy": 0.9349243790758984,
+    "recall_per_class": {
+      "Bicycle": 0.6685823754789272,
+      "Bus": 0.3855721393034826,
+      "Car": 0.7065335753176043,
+      "Motorcycle": 0.6056910569105691,
+      "Pedestrian": 0.722397476340694,
+      "StaticObject": 0.7211311861743912,
+      "Truck": 0.36082474226804123
+    },
+    "HOTA": 0.4718353989748037,
+    "DetA": 0.4059101084475668,
+    "AssA": 0.5537969983511015,
+    "LocA": 0.8348578429467102
+  },
+  "detection_dynamic": {
+    "TP": 4836,
+    "FP": 1691,
+    "FN": 2814,
+    "precision": 0.7409223226597211,
+    "recall": 0.6321568627450981,
+    "F1": 0.6822317838752909,
+    "mean_IoU3D": 0.5279779476939095,
+    "IoU3D_at_0_25": 0.8273366418527709,
+    "class_accuracy": 0.9340363937138131,
+    "range_MAE": 0.2793728095136821,
+    "radial_velocity_MAE": 0.30570343049948895,
+    "static_dynamic_accuracy": 1.0,
+    "recall_per_class": {
+      "Bicycle": 0.8218390804597702,
+      "Bus": 0.48009950248756217,
+      "Car": 0.7062901155327342,
+      "Motorcycle": 0.6097560975609756,
+      "Pedestrian": 0.5521165225307237,
+      "Truck": 0.25773195876288657
+    }
+  },
+  "tracking_dynamic": {
+    "MOTA": 0.4284967320261438,
+    "MOTP_m": 0.48447221731067586,
+    "IDF1": 0.6028735632183908,
+    "IDSW": 122,
+    "Frag": 176,
+    "FP": 1435,
+    "FN": 2815,
+    "GT": 7650,
+    "MT": 68,
+    "ML": 115,
+    "GT_tracks": 267,
+    "pred_tracks": 345,
+    "velocity_MAE": 0.6661898428797866,
+    "speed_MAE": 0.31930287764276793,
+    "static_dynamic_accuracy": 1.0,
+    "recall_per_class": {
+      "Bicycle": 0.6628352490421456,
+      "Bus": 0.3855721393034826,
+      "Car": 0.6783055198973043,
+      "Motorcycle": 0.6056910569105691,
+      "Pedestrian": 0.6385980883022303,
+      "Truck": 0.36082474226804123
+    },
+    "HOTA": 0.4609361279785259,
+    "DetA": 0.3839832913124837,
+    "AssA": 0.5587750262873546,
+    "LocA": 0.8355754502332718
+  },
+  "ego_velocity_error_mean": 0.11762596684325816,
+  "ego_velocity_error_p95": 0.3902420481435008,
+  "latency_ms_mean": 12.884973750371616,
+  "latency_ms_p95": 17.175797500050294,
+  "per_scene": {
+    "highway": {
+      "all": {
+        "det_precision": 0.6044,
+        "det_recall": 0.5407,
+        "det_F1": 0.5708,
+        "MOTA": 0.2847,
+        "MOTP_m": 0.5331,
+        "IDF1": 0.5195,
+        "HOTA": 0.424,
+        "DetA": 0.2955,
+        "AssA": 0.6136,
+        "IDSW": 24,
+        "Frag": 51,
+        "velocity_MAE": 0.4855,
+        "static_dynamic_accuracy": 0.9772
+      },
+      "dynamic": {
+        "det_precision": 0.5893,
+        "det_recall": 0.5183,
+        "det_F1": 0.5515,
+        "MOTA": 0.2722,
+        "MOTP_m": 0.5324,
+        "IDF1": 0.5053,
+        "HOTA": 0.4246,
+        "DetA": 0.2884,
+        "AssA": 0.6303,
+        "IDSW": 18,
+        "Frag": 44,
+        "velocity_MAE": 0.4418,
+        "static_dynamic_accuracy": 1.0
+      },
+      "ego_velocity_error_mean": 0.172,
+      "latency_ms_mean": 10.84
+    },
+    "urban": {
+      "all": {
+        "det_precision": 0.745,
+        "det_recall": 0.8174,
+        "det_F1": 0.7795,
+        "MOTA": 0.501,
+        "MOTP_m": 0.4755,
+        "IDF1": 0.7078,
+        "HOTA": 0.511,
+        "DetA": 0.4345,
+        "AssA": 0.6079,
+        "IDSW": 43,
+        "Frag": 64,
+        "velocity_MAE": 0.4941,
+        "static_dynamic_accuracy": 0.9303
+      },
+      "dynamic": {
+        "det_precision": 0.8442,
+        "det_recall": 0.7918,
+        "det_F1": 0.8172,
+        "MOTA": 0.5386,
+        "MOTP_m": 0.3606,
+        "IDF1": 0.7185,
+        "HOTA": 0.5488,
+        "DetA": 0.4919,
+        "AssA": 0.616,
+        "IDSW": 19,
+        "Frag": 35,
+        "velocity_MAE": 0.4902,
+        "static_dynamic_accuracy": 1.0
+      },
+      "ego_velocity_error_mean": 0.0597,
+      "latency_ms_mean": 14.85
+    },
+    "intersection": {
+      "all": {
+        "det_precision": 0.8269,
+        "det_recall": 0.8023,
+        "det_F1": 0.8144,
+        "MOTA": 0.5864,
+        "MOTP_m": 0.4995,
+        "IDF1": 0.6311,
+        "HOTA": 0.4607,
+        "DetA": 0.4644,
+        "AssA": 0.4608,
+        "IDSW": 111,
+        "Frag": 116,
+        "velocity_MAE": 0.7689,
+        "static_dynamic_accuracy": 0.9172
+      },
+      "dynamic": {
+        "det_precision": 0.8101,
+        "det_recall": 0.6077,
+        "det_F1": 0.6945,
+        "MOTA": 0.4925,
+        "MOTP_m": 0.569,
+        "IDF1": 0.5882,
+        "HOTA": 0.4068,
+        "DetA": 0.3899,
+        "AssA": 0.4302,
+        "IDSW": 85,
+        "Frag": 97,
+        "velocity_MAE": 1.0069,
+        "static_dynamic_accuracy": 1.0
+      },
+      "ego_velocity_error_mean": 0.1212,
+      "latency_ms_mean": 12.97
+    }
+  },
+  "range_binned_recall": {
+    "detection": {
+      "0-25 m": {
+        "recall": 0.846656298600311,
+        "gt": 6430
+      },
+      "25-50 m": {
+        "recall": 0.6691204959318093,
+        "gt": 2581
+      },
+      "50-75 m": {
+        "recall": 0.4392694063926941,
+        "gt": 1095
+      },
+      "75-100 m": {
+        "recall": 0.23788546255506607,
+        "gt": 454
+      }
+    },
+    "tracking": {
+      "0-25 m": {
+        "recall": 0.8166407465007776,
+        "gt": 6430
+      },
+      "25-50 m": {
+        "recall": 0.5989926385122045,
+        "gt": 2581
+      },
+      "50-75 m": {
+        "recall": 0.3497716894977169,
+        "gt": 1095
+      },
+      "75-100 m": {
+        "recall": 0.0947136563876652,
+        "gt": 454
+      }
+    }
+  },
+  "classifier": {
+    "accuracy": 0.8647234076817779,
+    "labels": [
+      "Car",
+      "Truck",
+      "Bus",
+      "Motorcycle",
+      "Bicycle",
+      "Pedestrian",
+      "StaticObject",
+      "Background"
+    ],
+    "confusion": [
+      [
+        5128,
+        23,
+        10,
+        19,
+        1,
+        7,
+        100,
+        112
+      ],
+      [
+        26,
+        85,
+        149,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        341,
+        230,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        73,
+        0,
+        0,
+        85,
+        7,
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        0,
+        4,
+        409,
+        49,
+        3,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        41,
+        1762,
+        9,
+        29
+      ],
+      [
+        60,
+        0,
+        0,
+        0,
+        2,
+        29,
+        871,
+        130
+      ],
+      [
+        227,
+        25,
+        20,
+        11,
+        16,
+        50,
+        101,
+        2169
+      ]
+    ],
+    "per_class": {
+      "Car": {
+        "precision": 0.9294906652166032,
+        "recall": 0.9496296296296296,
+        "support": 5400
+      },
+      "Truck": {
+        "precision": 0.17932489451476794,
+        "recall": 0.3269230769230769,
+        "support": 260
+      },
+      "Bus": {
+        "precision": 0.5623471882640587,
+        "recall": 0.4013961605584642,
+        "support": 573
+      },
+      "Motorcycle": {
+        "precision": 0.7083333333333334,
+        "recall": 0.5120481927710844,
+        "support": 166
+      },
+      "Bicycle": {
+        "precision": 0.8592436974789915,
+        "recall": 0.8758029978586723,
+        "support": 467
+      },
+      "Pedestrian": {
+        "precision": 0.9288350026357406,
+        "recall": 0.9565689467969598,
+        "support": 1842
+      },
+      "StaticObject": {
+        "precision": 0.8035055350553506,
+        "recall": 0.7976190476190477,
+        "support": 1092
+      },
+      "Background": {
+        "precision": 0.8882063882063882,
+        "recall": 0.8281786941580757,
+        "support": 2619
+      }
+    },
+    "feature_importance": {
+      "rcs_mean": 0.2095,
+      "vr_abs_mean": 0.1485,
+      "rcs_min": 0.109,
+      "rcs_max": 0.1033,
+      "vr_mean": 0.0821,
+      "extent_major": 0.063,
+      "static_fraction": 0.0558,
+      "z_mean": 0.0509,
+      "range": 0.0347,
+      "snr_mean": 0.0308,
+      "range_norm_count": 0.0189,
+      "n_points": 0.0178,
+      "extent_minor": 0.0177,
+      "vr_span": 0.0168,
+      "vr_std": 0.0158,
+      "rcs_std": 0.0133,
+      "extent_z": 0.0121
+    },
+    "n_clusters": 12419
+  },
+  "dataset": {
+    "test_sequences": 9,
+    "test_frames": 1350,
+    "test_points": 112147,
+    "test_gt_boxes_evaluated": 10560,
+    "test_gt_tracks": 385,
+    "train_sequences": 9,
+    "train_clusters": 12471
+  }
+}

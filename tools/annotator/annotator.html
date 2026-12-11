@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar Point-Cloud Annotator</title>
+<meta name="claude:search" content="A browser tool for annotating 4D automotive radar point clouds frame by frame. Points can be coloured by Doppler, RCS or label in a bird's-eye or 3D view; the user draws, moves and rotates 3D boxes, sets class, ID and velocity, propagates objects to the next frame and exports the annotations as JSON. Dark interface similar to lidar labelling tools.">
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a; --text: #e6e8ee;
+    --muted: #8b92a3; --accent: #5aa9ff; --sel: #ffd166; --danger: #ef6b6b; --ok: #4fd1a5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .app { display: grid; grid-template-columns: 1fr 320px; grid-template-rows: auto 1fr auto; height: 100vh; }
+  header { grid-column: 1 / 3; display: flex; align-items: center; gap: 12px; padding: 8px 12px;
+    border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+  header h1 { font-size: 14px; margin: 0 8px 0 0; font-weight: 600; letter-spacing: .2px; }
+  .stage { position: relative; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+  aside { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; padding: 10px 12px; }
+  footer { grid-column: 1 / 3; display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+    border-top: 1px solid var(--line); background: var(--panel); }
+  button, select, input { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 6px; padding: 4px 8px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.on { background: var(--accent); color: #0b1220; border-color: var(--accent); }
+  button.danger:hover { border-color: var(--danger); color: var(--danger); }
+  input[type=range] { flex: 1; padding: 0; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 14px 0 6px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 70px 1fr 70px 1fr; gap: 4px 6px; align-items: center; }
+  .grid label { color: var(--muted); font-size: 12px; }
+  .grid input, .grid select { width: 100%; padding: 3px 6px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+  .muted { color: var(--muted); }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-variant-numeric: tabular-nums; }
+  .list { border: 1px solid var(--line); border-radius: 6px; max-height: 220px; overflow-y: auto; }
+  .list div { padding: 4px 8px; display: flex; justify-content: space-between; cursor: pointer; border-bottom: 1px solid var(--line); }
+  .list div:last-child { border-bottom: 0; }
+  .list div:hover { background: var(--panel2); }
+  .list div.sel { background: #2b2a1d; color: var(--sel); }
+  .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+  .legend { position: absolute; left: 10px; bottom: 10px; background: rgba(15,17,21,.85); border: 1px solid var(--line);
+    border-radius: 6px; padding: 6px 8px; font-size: 11px; }
+  .legend .bar { width: 160px; height: 8px; border-radius: 3px; margin: 4px 0 2px; }
+  .tip { position: absolute; pointer-events: none; background: rgba(15,17,21,.92); border: 1px solid var(--line);
+    border-radius: 6px; padding: 5px 7px; font-size: 11px; display: none; white-space: pre; font-variant-numeric: tabular-nums; }
+  .help { font-size: 11.5px; color: var(--muted); }
+  .help kbd { background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; color: var(--text); }
+  .stat { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; z-index: 10; }
+  .modal.open { display: flex; }
+  .modal .box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; width: min(760px, 92vw); }
+  .modal textarea { width: 100%; height: 50vh; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: 12px ui-monospace, monospace; }
+  .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Radar Point-Cloud Annotator</h1>
+    <button id="btnLoad">Load sequence JSON</button>
+    <input id="file" type="file" accept=".json" hidden>
+    <span class="muted">View</span>
+    <button id="vBev" class="on">BEV</button><button id="v3d">3D</button>
+    <span class="muted">Colour</span>
+    <select id="colorBy">
+      <option value="vrc">Doppler (ego-compensated)</option>
+      <option value="vr">Doppler (raw)</option>
+      <option value="rcs">RCS</option>
+      <option value="label">Point label</option>
+    </select>
+    <button id="btnNew" title="Drag a rectangle around points to create an object (N)">+ New box (N)</button>
+    <button id="btnExport">Export annotations</button>
+    <span id="stat" class="stat"></span>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="legend" id="legend"></div>
+    <div class="tip" id="tip"></div>
+    <div class="empty" id="empty">Load a sequence JSON exported by <code>scripts/generate_dataset.py</code></div>
+  </div>
+
+  <aside>
+    <h2>Selected object</h2>
+    <div id="noSel" class="muted">Click a box to select it. Drag to move, <kbd>Q</kbd>/<kbd>E</kbd> to rotate.</div>
+    <div id="selPanel" hidden>
+      <div class="grid">
+        <label>ID</label><input id="f_id" type="number">
+        <label>Class</label><select id="f_class"></select>
+        <label>x</label><input id="f_x" type="number" step="0.1">
+        <label>y</label><input id="f_y" type="number" step="0.1">
+        <label>z</label><input id="f_z" type="number" step="0.1">
+        <label>yaw</label><input id="f_yaw" type="number" step="0.02">
+        <label>length</label><input id="f_length" type="number" step="0.1">
+        <label>width</label><input id="f_width" type="number" step="0.1">
+        <label>height</label><input id="f_height" type="number" step="0.1">
+        <label>vx</label><input id="f_vx" type="number" step="0.1">
+        <label>vy</label><input id="f_vy" type="number" step="0.1">
+        <label>conf.</label><input id="f_conf" type="number" step="0.05" min="0" max="1">
+      </div>
+      <h2>Radar statistics (points in box)</h2>
+      <div class="kv" id="radarStats"></div>
+      <div class="row">
+        <button id="btnFitVel" title="Set velocity along the line of sight from compensated Doppler">Velocity from Doppler</button>
+        <button id="btnAssign" title="Label the points inside this box with its ID">Assign points</button>
+        <button id="btnProp" title="Copy to the next frame, moved by its velocity (P)">Propagate → (P)</button>
+        <button id="btnDel" class="danger">Delete (Del)</button>
+      </div>
+    </div>
+
+    <h2>Objects in frame</h2>
+    <div class="list" id="objList"></div>
+    <div class="row">
+      <button id="btnPropAll" title="Copy every object to the next frame, keeping IDs">Propagate all →</button>
+    </div>
+
+    <h2>Shortcuts</h2>
+    <div class="help">
+      <kbd>←</kbd>/<kbd>→</kbd> frame · <kbd>Space</kbd> play · <kbd>N</kbd> new box · <kbd>P</kbd> propagate ·
+      <kbd>Q</kbd>/<kbd>E</kbd> rotate · <kbd>Del</kbd> delete · wheel zoom · right-drag pan (BEV) / orbit (3D)
+    </div>
+  </aside>
+
+  <footer>
+    <button id="prev">◀</button>
+    <button id="play">Play</button>
+    <button id="next">▶</button>
+    <input id="slider" type="range" min="0" max="0" value="0">
+    <span id="frameLbl" class="stat"></span>
+  </footer>
+</div>
+
+<div class="modal" id="modal"><div class="box">
+  <div class="row" style="justify-content:space-between;align-items:center"><strong>Exported annotations (JSON)</strong><span id="copyMsg" class="muted"></span></div>
+  <textarea id="exportText" readonly></textarea>
+  <div class="row"><button id="btnCopy">Copy JSON</button><button id="btnDl">Download file</button><button id="btnClose">Close</button></div>
+</div></div>
+<script>
+const SAMPLE = /*__SAMPLE__*/null;
+const CLASSES_DEFAULT = ["Car","Truck","Bus","Motorcycle","Bicycle","Pedestrian","StaticObject","Unknown"];
+const CLASS_DIMS = {Car:[4.5,1.85,1.55],Truck:[8.5,2.5,3.2],Bus:[12,2.55,3.2],Motorcycle:[2.1,0.8,1.4],
+  Bicycle:[1.8,0.6,1.7],Pedestrian:[0.6,0.6,1.75],StaticObject:[0.4,0.4,2.5],Unknown:[2,1,1.5]};
+const CLASS_COLORS = {Car:"#5aa9ff",Truck:"#b48cff",Bus:"#ff9f5a",Motorcycle:"#4fd1a5",Bicycle:"#e3e36a",
+  Pedestrian:"#ff6b9a",StaticObject:"#9aa3b5",Unknown:"#d0d0d0"};
+// point tuple layout: x, y, z, vr, vr_comp, rcs, snr, label
+const P = {x:0,y:1,z:2,vr:3,vrc:4,rcs:5,snr:6,lab:7};
+
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const S = { data:null, fi:0, view:"bev", colorBy:"vrc", sel:null, mode:null, playing:false,
+  cam:{ cx:45, cy:0, scale:8, az:-0.6, el:0.55, dist:90 }, drag:null, dpr:1 };
+
+function $(id){ return document.getElementById(id); }
+function frame(){ return S.data ? S.data.frames[S.fi] : null; }
+function nextId(){ let m=0; for(const f of S.data.frames) for(const o of f.objects) m=Math.max(m,o.id); return m+1; }
+
+// ---------- colour scales ----------
+function lerp(a,b,t){ return a+(b-a)*t; }
+function mix(c1,c2,t){ return `rgb(${Math.round(lerp(c1[0],c2[0],t))},${Math.round(lerp(c1[1],c2[1],t))},${Math.round(lerp(c1[2],c2[2],t))})`; }
+function diverging(v, lim){  // blue = approaching, grey = static, red = receding
+  const t = Math.max(-1, Math.min(1, v/lim));
+  return t<0 ? mix([150,155,170],[70,140,255],-t) : mix([150,155,170],[255,95,80],t);
+}
+function sequential(v, lo, hi){ const t=Math.max(0,Math.min(1,(v-lo)/(hi-lo)));
+  return t<0.5 ? mix([60,70,120],[60,190,170],t*2) : mix([60,190,170],[250,230,110],(t-.5)*2); }
+function labelColor(l){
+  if(l===-1) return "#5a6070"; if(l===-2) return "#8a4a4a";
+  const h=(l*137.508)%360; return `hsl(${h},70%,62%)`;
+}
+function pointColor(p){
+  switch(S.colorBy){
+    case "vr": return diverging(p[P.vr], 15);
+    case "vrc": return diverging(p[P.vrc], 5);
+    case "rcs": return sequential(p[P.rcs], -15, 25);
+    case "label": return labelColor(p[P.lab]);
+  }
+}
+function drawLegend(){
+  const L=$("legend");
+  if(S.colorBy==="label"){ L.innerHTML=`<div>Point label</div><div><span class="swatch" style="background:#5a6070"></span>background &nbsp;<span class="swatch" style="background:#8a4a4a"></span>clutter / ghost &nbsp;<span class="swatch" style="background:hsl(40,70%,62%)"></span>object id</div>`; return; }
+  if(S.colorBy==="rcs"){ L.innerHTML=`<div>RCS (dBsm)</div><div class="bar" style="background:linear-gradient(90deg,rgb(60,70,120),rgb(60,190,170),rgb(250,230,110))"></div><div style="display:flex;justify-content:space-between"><span>-15</span><span>25</span></div>`; return; }
+  const lim = S.colorBy==="vr"?15:5;
+  L.innerHTML=`<div>${S.colorBy==="vr"?"Raw":"Ego-compensated"} radial velocity (m/s)</div><div class="bar" style="background:linear-gradient(90deg,rgb(70,140,255),rgb(150,155,170),rgb(255,95,80))"></div><div style="display:flex;justify-content:space-between"><span>−${lim} approaching</span><span>+${lim} receding</span></div>`;
+}
+
+// ---------- projection ----------
+function resize(){
+  const r = cv.parentElement.getBoundingClientRect(); S.dpr = window.devicePixelRatio||1;
+  cv.width = r.width*S.dpr; cv.height = r.height*S.dpr; draw();
+}
+// BEV: radar x forward = screen up, radar y left = screen left
+function toScreenBEV(x,y){ const W=cv.width/S.dpr,H=cv.height/S.dpr;
+  return [W/2 - (y - S.cam.cy)*S.cam.scale, H/2 - (x - S.cam.cx)*S.cam.scale]; }
+function fromScreenBEV(sx,sy){ const W=cv.width/S.dpr,H=cv.height/S.dpr;
+  return [S.cam.cx + (H/2 - sy)/S.cam.scale, S.cam.cy + (W/2 - sx)/S.cam.scale]; }
+function toScreen3D(x,y,z){
+  const c=S.cam, W=cv.width/S.dpr, H=cv.height/S.dpr;
+  // orbit around target (cx, cy, 0)
+  let X=x-c.cx, Y=y-c.cy, Z=z;
+  const ca=Math.cos(c.az), sa=Math.sin(c.az);
+  let x1 = ca*X - sa*Y, y1 = sa*X + ca*Y;           // yaw
+  const ce=Math.cos(c.el), se=Math.sin(c.el);
+  let depth = ce*x1 + se*Z, up = -se*x1 + ce*Z;      // pitch
+  depth += c.dist; if(depth<1) return null;
+  const f = Math.min(W,H)*1.1;
+  return [W/2 - f*y1/depth, H/2 - f*up/depth, depth];
+}
+function proj(x,y,z){ return S.view==="bev" ? toScreenBEV(x,y) : toScreen3D(x,y,z); }
+
+function boxCorners(o){
+  const c=Math.cos(o.yaw), s=Math.sin(o.yaw), out=[];
+  for(const [a,b] of [[1,1],[-1,1],[-1,-1],[1,-1]]){
+    const dx=a*o.length/2, dy=b*o.width/2; out.push([o.x+c*dx-s*dy, o.y+s*dx+c*dy]);
+  }
+  return out;
+}
+function inBox(o,x,y){
+  const c=Math.cos(-o.yaw), s=Math.sin(-o.yaw), dx=x-o.x, dy=y-o.y;
+  const lx=c*dx-s*dy, ly=s*dx+c*dy; return Math.abs(lx)<=o.length/2+0.15 && Math.abs(ly)<=o.width/2+0.15;
+}
+
+// ---------- drawing ----------
+function draw(){
+  const W=cv.width, H=cv.height; ctx.setTransform(S.dpr,0,0,S.dpr,0,0);
+  ctx.fillStyle="#0f1115"; ctx.fillRect(0,0,W,H);
+  const f=frame(); $("empty").style.display = f?"none":"flex"; if(!f) return;
+  drawGrid(); drawFov();
+  // points
+  const pts=f.points.map(p=>{ const s=proj(p[0],p[1],p[2]); return s?[s,p]:null; }).filter(Boolean);
+  if(S.view==="3d") pts.sort((a,b)=>b[0][2]-a[0][2]);
+  for(const [s,p] of pts){
+    const r = S.view==="bev" ? 2.6 : Math.max(1.5, 260/s[2]);
+    ctx.fillStyle=pointColor(p); ctx.beginPath(); ctx.arc(s[0],s[1],r,0,Math.PI*2); ctx.fill();
+  }
+  for(const o of f.objects) drawBox(o, o===S.sel);
+  // sensor
+  const s0=proj(0,0,0); if(s0){ ctx.fillStyle="#fff"; ctx.beginPath(); ctx.moveTo(s0[0],s0[1]-7); ctx.lineTo(s0[0]-5,s0[1]+5); ctx.lineTo(s0[0]+5,s0[1]+5); ctx.fill(); }
+  if(S.drag && S.drag.kind==="rect"){
+    const d=S.drag; ctx.strokeStyle="#ffd166"; ctx.setLineDash([5,4]); ctx.strokeRect(d.x0,d.y0,d.x1-d.x0,d.y1-d.y0); ctx.setLineDash([]);
+  }
+  $("stat").textContent = `${f.points.length} points · ${f.objects.length} objects · ego ${f.ego_speed.toFixed(1)} m/s`;
+  $("frameLbl").textContent = `frame ${S.fi+1}/${S.data.frames.length} · t = ${f.timestamp.toFixed(2)} s`;
+}
+function drawGrid(){
+  ctx.lineWidth=1; ctx.font="11px ui-sans-serif, system-ui"; ctx.fillStyle="#56607a";
+  for(let r=20;r<=100;r+=20){  // range rings
+    ctx.strokeStyle="#1f2430"; ctx.beginPath(); let first=true;
+    for(let a=-1.05;a<=1.05;a+=0.03){ const s=proj(r*Math.cos(a), r*Math.sin(a), 0); if(!s) continue;
+      if(first){ctx.moveTo(s[0],s[1]);first=false;} else ctx.lineTo(s[0],s[1]); }
+    ctx.stroke(); const s=proj(r,0,0); if(s) ctx.fillText(r+" m", s[0]+4, s[1]-3);
+  }
+}
+function drawFov(){
+  ctx.strokeStyle="#2a3140"; ctx.setLineDash([3,4]);
+  for(const a of [-Math.PI/3, Math.PI/3]){ const s0=proj(0,0,0), s1=proj(100*Math.cos(a),100*Math.sin(a),0);
+    if(s0&&s1){ ctx.beginPath(); ctx.moveTo(s0[0],s0[1]); ctx.lineTo(s1[0],s1[1]); ctx.stroke(); } }
+  ctx.setLineDash([]);
+}
+function drawBox(o, selected){
+  const col = selected ? "#ffd166" : (CLASS_COLORS[o.class]||"#ddd");
+  const cs = boxCorners(o); ctx.strokeStyle=col; ctx.lineWidth=selected?2.2:1.4;
+  const zs = S.view==="bev" ? [0] : [o.z-o.height/2, o.z+o.height/2];
+  const rings = zs.map(z=>cs.map(c=>proj(c[0],c[1],z)));
+  for(const ring of rings){ if(ring.some(v=>!v)) return; ctx.beginPath(); ring.forEach((s,i)=>i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])); ctx.closePath(); ctx.stroke(); }
+  if(rings.length===2) for(let i=0;i<4;i++){ ctx.beginPath(); ctx.moveTo(rings[0][i][0],rings[0][i][1]); ctx.lineTo(rings[1][i][0],rings[1][i][1]); ctx.stroke(); }
+  // heading tick and velocity arrow
+  const c=proj(o.x,o.y,o.z), h=proj(o.x+Math.cos(o.yaw)*o.length/2, o.y+Math.sin(o.yaw)*o.length/2, o.z);
+  if(c&&h){ ctx.beginPath(); ctx.moveTo(c[0],c[1]); ctx.lineTo(h[0],h[1]); ctx.stroke(); }
+  const v=Math.hypot(o.vx,o.vy);
+  if(v>0.3){ const t=proj(o.x+o.vx*0.5, o.y+o.vy*0.5, o.z); if(c&&t){ ctx.strokeStyle="#ffffffaa"; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(c[0],c[1]); ctx.lineTo(t[0],t[1]); ctx.stroke(); } }
+  const lt=proj(cs[0][0],cs[0][1],o.z+(S.view==="bev"?0:o.height/2)); if(lt){ ctx.fillStyle=col; ctx.fillText(`${o.id} ${o.class}`, lt[0]+3, lt[1]-3); }
+}
+
+// ---------- side panel ----------
+function fillClassSelect(){
+  const sel=$("f_class"); sel.innerHTML="";
+  for(const c of (S.data?.classes||CLASSES_DEFAULT)) sel.add(new Option(c,c));
+}
+function pointsIn(o){ return frame().points.filter(p=>inBox(o,p[0],p[1])); }
+function refreshPanel(){
+  const o=S.sel; $("noSel").hidden=!!o; $("selPanel").hidden=!o;
+  if(o){
+    for(const k of ["id","x","y","z","yaw","length","width","height","vx","vy"]) $("f_"+k).value = +(+o[k]).toFixed(3);
+    $("f_class").value=o.class; $("f_conf").value = o.confidence ?? 1;
+    const ps=pointsIn(o), n=ps.length, mean=(i)=>n?ps.reduce((a,p)=>a+p[i],0)/n:NaN;
+    const r=Math.hypot(o.x,o.y), los=[o.x/r,o.y/r], vlos=o.vx*los[0]+o.vy*los[1];
+    $("radarStats").innerHTML = [
+      ["point count", n], ["mean RCS (dBsm)", mean(P.rcs).toFixed(1)], ["max RCS", n?Math.max(...ps.map(p=>p[P.rcs])).toFixed(1):"–"],
+      ["mean v_r raw (m/s)", mean(P.vr).toFixed(2)], ["mean v_r compensated", mean(P.vrc).toFixed(2)],
+      ["box velocity on LOS", vlos.toFixed(2)], ["range (m)", r.toFixed(1)], ["mean SNR (dB)", mean(P.snr).toFixed(1)]
+    ].map(([k,v])=>`<span class="muted">${k}</span><span>${v}</span>`).join("");
+  }
+  const L=$("objList"); L.innerHTML="";
+  const f=frame(); if(!f) return;
+  for(const ob of [...f.objects].sort((a,b)=>a.id-b.id)){
+    const d=document.createElement("div"); if(ob===S.sel) d.className="sel";
+    d.innerHTML=`<span><span class="swatch" style="background:${CLASS_COLORS[ob.class]||'#ddd'}"></span>#${ob.id} ${ob.class}</span><span class="muted">${Math.hypot(ob.vx,ob.vy).toFixed(1)} m/s</span>`;
+    d.onclick=()=>{ S.sel=ob; refreshPanel(); draw(); }; L.appendChild(d);
+  }
+}
+function bindField(k, parse=parseFloat){
+  $("f_"+k).addEventListener("change", e=>{ if(!S.sel) return; const v=parse(e.target.value); if(Number.isNaN(v)) return; S.sel[k]=v; refreshPanel(); draw(); });
+}
+["x","y","z","yaw","length","width","height","vx","vy"].forEach(k=>bindField(k));
+bindField("id", v=>parseInt(v,10));
+$("f_conf").addEventListener("change", e=>{ if(S.sel){ S.sel.confidence=parseFloat(e.target.value); }});
+$("f_class").addEventListener("change", e=>{ if(!S.sel) return; const c=e.target.value; S.sel.class=c;
+  const d=CLASS_DIMS[c]; if(d){ S.sel.length=d[0]; S.sel.width=d[1]; S.sel.height=d[2]; S.sel.z=d[2]/2; } refreshPanel(); draw(); });
+
+// ---------- editing ----------
+function setFrame(i){ if(!S.data) return; S.fi=Math.max(0,Math.min(S.data.frames.length-1,i)); $("slider").value=S.fi;
+  if(S.sel){ const same=frame().objects.find(o=>o.id===S.sel.id); S.sel=same||null; } refreshPanel(); draw(); }
+function createFromRect(x0,y0,x1,y1){
+  const a=fromScreenBEV(x0,y0), b=fromScreenBEV(x1,y1);
+  const xmin=Math.min(a[0],b[0]), xmax=Math.max(a[0],b[0]), ymin=Math.min(a[1],b[1]), ymax=Math.max(a[1],b[1]);
+  const ps=frame().points.filter(p=>p[0]>=xmin&&p[0]<=xmax&&p[1]>=ymin&&p[1]<=ymax);
+  if(!ps.length) return;
+  const n=ps.length, mx=ps.reduce((s,p)=>s+p[0],0)/n, my=ps.reduce((s,p)=>s+p[1],0)/n, mz=ps.reduce((s,p)=>s+p[2],0)/n;
+  // PCA heading
+  let sxx=0,syy=0,sxy=0; for(const p of ps){ const dx=p[0]-mx, dy=p[1]-my; sxx+=dx*dx; syy+=dy*dy; sxy+=dx*dy; }
+  const yaw = n>=3 ? 0.5*Math.atan2(2*sxy, sxx-syy) : 0;
+  const c=Math.cos(-yaw), s=Math.sin(-yaw); let l0=1e9,l1=-1e9,w0=1e9,w1=-1e9;
+  for(const p of ps){ const dx=p[0]-mx, dy=p[1]-my, lx=c*dx-s*dy, ly=s*dx+c*dy; l0=Math.min(l0,lx); l1=Math.max(l1,lx); w0=Math.min(w0,ly); w1=Math.max(w1,ly); }
+  const len=Math.max(0.6,l1-l0+0.4), wid=Math.max(0.6,w1-w0+0.4);
+  const cls = len>9?"Bus": len>6?"Truck": len>3?"Car": len>1.2?"Bicycle":"Pedestrian";
+  const vrc=ps.reduce((s_,p)=>s_+p[P.vrc],0)/n, r=Math.hypot(mx,my);
+  const o={ id:nextId(), class:cls, x:mx, y:my, z:Math.max(mz,CLASS_DIMS[cls][2]/2), length:Math.max(len,CLASS_DIMS[cls][0]*0.6),
+    width:Math.max(wid,CLASS_DIMS[cls][1]*0.8), height:CLASS_DIMS[cls][2], yaw, vx:vrc*mx/r, vy:vrc*my/r, confidence:1, point_count:n };
+  frame().objects.push(o); assignPoints(o); S.sel=o; refreshPanel(); draw();
+}
+function assignPoints(o){ for(const p of frame().points) if(inBox(o,p[0],p[1])) p[P.lab]=o.id; o.point_count=pointsIn(o).length; }
+function propagate(objs){
+  if(S.fi>=S.data.frames.length-1) return;
+  const f=frame(), nf=S.data.frames[S.fi+1], dt=nf.timestamp-f.timestamp, ve=f.ego_speed;
+  for(const o of objs){
+    const moved={...o, x:o.x+(o.vx-ve)*dt, y:o.y+o.vy*dt};   // radar frame moves with the ego vehicle
+    const i=nf.objects.findIndex(q=>q.id===o.id); if(i>=0) nf.objects[i]=moved; else nf.objects.push(moved);
+  }
+  const id=S.sel?.id; setFrame(S.fi+1); if(id!=null){ S.sel=frame().objects.find(q=>q.id===id)||null; refreshPanel(); draw(); }
+}
+function exportAnnotations(){
+  const out={ schema_version:"1.0", tool:"radar4d annotator", classes:S.data.classes||CLASSES_DEFAULT, coordinate_frame:"radar_front", frames:
+    S.data.frames.map(f=>({ index:f.index, timestamp:f.timestamp, number_of_objects:f.objects.length,
+      objects:f.objects.map(o=>{ const ps=f.points.filter(p=>inBox(o,p[0],p[1])), n=ps.length;
+        return { object:{ id:o.id, class:o.class, position:{x:+o.x.toFixed(3),y:+o.y.toFixed(3),z:+o.z.toFixed(3)},
+          dimensions:{length:+o.length.toFixed(3),width:+o.width.toFixed(3),height:+o.height.toFixed(3)}, yaw:+o.yaw.toFixed(4),
+          velocity:{vx:+o.vx.toFixed(3),vy:+o.vy.toFixed(3)}, confidence:o.confidence??1,
+          radar:{ mean_rcs: n?+(ps.reduce((a,p)=>a+p[P.rcs],0)/n).toFixed(2):null,
+                  mean_radial_velocity: n?+(ps.reduce((a,p)=>a+p[P.vr],0)/n).toFixed(3):null, point_count:n } } }; }),
+      point_labels: f.points.map(p=>p[P.lab]) }))};
+  // downloads can be blocked inside sandboxed viewers, so the JSON is also shown for copying
+  $("exportText").value=JSON.stringify(out,null,1); $("copyMsg").textContent=""; $("modal").classList.add("open");
+}
+$("btnClose").onclick=()=>$("modal").classList.remove("open");
+$("btnCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText($("exportText").value); $("copyMsg").textContent="Copied"; }
+  catch(e){ $("exportText").select(); $("copyMsg").textContent="Select all and copy manually"; } };
+$("btnDl").onclick=()=>{ try{ const blob=new Blob([$("exportText").value],{type:"application/json"}), a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="radar_annotations.json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);}catch(e){} };
+
+// ---------- input ----------
+function pick(sx,sy){
+  const f=frame(); if(!f) return null;
+  if(S.view==="bev"){ const [x,y]=fromScreenBEV(sx,sy); const hits=f.objects.filter(o=>inBox(o,x,y));
+    return hits.sort((a,b)=>a.length*a.width-b.length*b.width)[0]||null; }
+  let best=null,bd=18; for(const o of f.objects){ const s=toScreen3D(o.x,o.y,o.z); if(!s) continue; const d=Math.hypot(s[0]-sx,s[1]-sy); if(d<bd){bd=d;best=o;} } return best;
+}
+cv.addEventListener("contextmenu", e=>e.preventDefault());
+cv.addEventListener("mousedown", e=>{
+  const r=cv.getBoundingClientRect(), sx=e.clientX-r.left, sy=e.clientY-r.top; if(!frame()) return;
+  if(e.button===2||e.button===1){ S.drag={kind:"pan", sx, sy, cam:{...S.cam}}; return; }
+  if(S.mode==="new" && S.view==="bev"){ S.drag={kind:"rect",x0:sx,y0:sy,x1:sx,y1:sy}; return; }
+  const o=pick(sx,sy); S.sel=o; refreshPanel(); draw();
+  if(o && S.view==="bev"){ const [x,y]=fromScreenBEV(sx,sy); S.drag={kind:"move", dx:o.x-x, dy:o.y-y}; }
+});
+window.addEventListener("mousemove", e=>{
+  const r=cv.getBoundingClientRect(), sx=e.clientX-r.left, sy=e.clientY-r.top, d=S.drag;
+  if(d){
+    if(d.kind==="pan"){ if(S.view==="bev"){ S.cam.cx=d.cam.cx+(sy-d.sy)/S.cam.scale; S.cam.cy=d.cam.cy+(sx-d.sx)/S.cam.scale; }
+      else { S.cam.az=d.cam.az+(sx-d.sx)*0.008; S.cam.el=Math.max(0.05,Math.min(1.5,d.cam.el+(sy-d.sy)*0.006)); } }
+    else if(d.kind==="rect"){ d.x1=sx; d.y1=sy; }
+    else if(d.kind==="move" && S.sel){ const [x,y]=fromScreenBEV(sx,sy); S.sel.x=x+d.dx; S.sel.y=y+d.dy; }
+    draw(); return;
+  }
+  hover(sx,sy,e);
+});
+window.addEventListener("mouseup", ()=>{ const d=S.drag; S.drag=null; if(!d) return;
+  if(d.kind==="rect"){ if(Math.abs(d.x1-d.x0)>4&&Math.abs(d.y1-d.y0)>4) createFromRect(d.x0,d.y0,d.x1,d.y1); setMode(null); }
+  if(d.kind==="move"&&S.sel){ refreshPanel(); }
+  draw(); });
+cv.addEventListener("wheel", e=>{ e.preventDefault(); const k=Math.exp(-e.deltaY*0.0015);
+  if(S.view==="bev") S.cam.scale=Math.max(1.5,Math.min(80,S.cam.scale*k)); else S.cam.dist=Math.max(10,Math.min(400,S.cam.dist/k)); draw(); }, {passive:false});
+function hover(sx,sy,e){
+  const tip=$("tip"), f=frame(); if(!f){ tip.style.display="none"; return; }
+  let best=null,bd=7; for(const p of f.points){ const s=proj(p[0],p[1],p[2]); if(!s) continue; const d=Math.hypot(s[0]-sx,s[1]-sy); if(d<bd){bd=d;best=p;} }
+  if(!best){ tip.style.display="none"; return; }
+  const r=Math.hypot(best[0],best[1],best[2]);
+  tip.textContent=`x ${best[0].toFixed(2)}  y ${best[1].toFixed(2)}  z ${best[2].toFixed(2)}\nrange ${r.toFixed(2)} m  az ${(Math.atan2(best[1],best[0])*57.2958).toFixed(1)}°\nv_r ${best[P.vr].toFixed(2)}  v_r,comp ${best[P.vrc].toFixed(2)} m/s\nRCS ${best[P.rcs].toFixed(1)} dBsm  SNR ${best[P.snr].toFixed(1)} dB\nlabel ${best[P.lab]}`;
+  tip.style.display="block"; tip.style.left=(sx+14)+"px"; tip.style.top=(sy+10)+"px";
+}
+function setMode(m){ S.mode=m; $("btnNew").classList.toggle("on", m==="new"); }
+window.addEventListener("keydown", e=>{
+  if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT") return;
+  if(e.key==="ArrowRight") setFrame(S.fi+1); else if(e.key==="ArrowLeft") setFrame(S.fi-1);
+  else if(e.key===" "){ e.preventDefault(); togglePlay(); }
+  else if(e.key==="n"||e.key==="N"){ setView("bev"); setMode(S.mode==="new"?null:"new"); }
+  else if((e.key==="q"||e.key==="Q")&&S.sel){ S.sel.yaw+=0.05; refreshPanel(); draw(); }
+  else if((e.key==="e"||e.key==="E")&&S.sel){ S.sel.yaw-=0.05; refreshPanel(); draw(); }
+  else if((e.key==="p"||e.key==="P")&&S.sel){ propagate([S.sel]); }
+  else if((e.key==="Delete"||e.key==="Backspace")&&S.sel){ deleteSel(); }
+});
+function deleteSel(){ const f=frame(); for(const p of f.points) if(p[P.lab]===S.sel.id) p[P.lab]=-1; f.objects=f.objects.filter(o=>o!==S.sel); S.sel=null; refreshPanel(); draw(); }
+function setView(v){ S.view=v; $("vBev").classList.toggle("on",v==="bev"); $("v3d").classList.toggle("on",v==="3d"); draw(); }
+let timer=null; function togglePlay(){ S.playing=!S.playing; $("play").textContent=S.playing?"Pause":"Play";
+  if(S.playing) timer=setInterval(()=>{ if(S.fi>=S.data.frames.length-1){ togglePlay(); return; } setFrame(S.fi+1); },100); else clearInterval(timer); }
+
+$("vBev").onclick=()=>setView("bev"); $("v3d").onclick=()=>setView("3d");
+$("colorBy").onchange=e=>{ S.colorBy=e.target.value; drawLegend(); draw(); };
+$("btnNew").onclick=()=>{ setView("bev"); setMode(S.mode==="new"?null:"new"); };
+$("btnExport").onclick=()=>S.data&&exportAnnotations();
+$("btnDel").onclick=()=>S.sel&&deleteSel();
+$("btnAssign").onclick=()=>{ if(S.sel){ assignPoints(S.sel); refreshPanel(); draw(); } };
+$("btnProp").onclick=()=>S.sel&&propagate([S.sel]);
+$("btnPropAll").onclick=()=>S.data&&propagate(frame().objects);
+$("btnFitVel").onclick=()=>{ if(!S.sel) return; const ps=pointsIn(S.sel); if(!ps.length) return;
+  const v=ps.reduce((a,p)=>a+p[P.vrc],0)/ps.length, r=Math.hypot(S.sel.x,S.sel.y); S.sel.vx=v*S.sel.x/r; S.sel.vy=v*S.sel.y/r; refreshPanel(); draw(); };
+$("prev").onclick=()=>setFrame(S.fi-1); $("next").onclick=()=>setFrame(S.fi+1); $("play").onclick=togglePlay;
+$("slider").oninput=e=>setFrame(+e.target.value);
+$("btnLoad").onclick=()=>$("file").click();
+$("file").onchange=async e=>{ const fl=e.target.files[0]; if(!fl) return; load(JSON.parse(await fl.text())); };
+
+function load(d){
+  for(const f of d.frames) for(const o of f.objects){ o.confidence ??= 1; }
+  S.data=d; S.fi=0; S.sel=null; $("slider").max=d.frames.length-1; fillClassSelect(); refreshPanel(); drawLegend(); draw();
+}
+window.addEventListener("resize", resize);
+fillClassSelect(); drawLegend(); resize();
+if(SAMPLE) load(SAMPLE);
+</script>
+</body>
+</html>

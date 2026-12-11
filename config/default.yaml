@@ -1,0 +1,66 @@
+# Default configuration for the radar4d perception pipeline.
+# Every value here can be overridden per experiment (see scripts/run_experiments.py).
+
+sensor:
+  frame_rate_hz: 10.0
+  mount_xyz: [3.6, 0.0, 0.6]       # radar position in base_link (m)
+  mount_yaw: 0.0                   # radar yaw in base_link (rad)
+  max_range: 100.0
+  fov_azimuth_deg: 60.0            # +/- half-FOV
+  fov_elevation_deg: 15.0
+  sigma_range: 0.10                # m
+  sigma_azimuth_deg: 0.6
+  sigma_elevation_deg: 1.5
+  sigma_radial_velocity: 0.08      # m/s
+
+preprocessing:
+  min_range: 0.5
+  max_range: 100.0
+  min_radial_velocity: -40.0
+  max_radial_velocity: 40.0
+  min_rcs: -25.0                   # dBsm, sensor dependent
+  min_snr: 6.0                     # dB
+  outlier_radius: 2.5              # m; isolated points are removed
+  outlier_min_neighbors: 1
+
+ego_motion:
+  source: doppler                  # doppler (odometry-gated RANSAC) | doppler_only | odometry | none
+  prior_gate: 1.5                  # m/s, max deviation of a RANSAC hypothesis from odometry
+  ransac_iterations: 60
+  ransac_inlier_threshold: 0.25    # m/s
+  min_inliers: 8
+  static_threshold: 0.4            # |compensated v_r| below this => stationary point
+
+clustering:
+  eps: 1.6
+  min_samples: 2
+  z_weight: 0.3                    # elevation is noisy -> down-weight z
+  velocity_weight: 0.9             # metres per (m/s) in the DBSCAN feature space
+  use_doppler: true
+
+objects:
+  dynamic_threshold: 0.5           # m/s on compensated Doppler
+  background_reject_prob: 0.75     # drop detections the classifier is sure are background
+
+tracker:
+  min_hits: 3
+  max_age: 5
+  max_tentative_misses: 2
+  max_match_distance: 3.0
+  gate_chi2: 13.8                  # 3-DOF 99.7 %
+  use_doppler: true
+  heading_refit: false            # re-fit detection boxes with the track heading (ablation: hurts here)
+  process_noise_accel: 2.0         # m/s^2
+  meas_sigma_pos: 1.0              # m (grows with range)
+  meas_sigma_vr: 0.25              # m/s
+  w_position: 1.0
+  w_velocity: 0.5
+  w_rcs: 0.05
+  output_coast_frames: 2           # confirmed tracks are reported this many frames after the last hit
+  track_dynamic_speed: 1.0         # m/s, track-level static/dynamic threshold
+
+evaluation:
+  match_distance: 2.0              # BEV centre distance for TP (m)
+  dynamic_speed: 0.5               # GT speed above which an object counts as dynamic
+  eval_max_range: 100.0
+  min_points: 2                    # GT with fewer radar points in a frame is "ignore" (cannot form a cluster)

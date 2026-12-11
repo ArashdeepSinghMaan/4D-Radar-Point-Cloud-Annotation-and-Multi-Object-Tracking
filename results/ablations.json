@@ -1,0 +1,360 @@
+{
+  "full pipeline": {
+    "overrides": {},
+    "retrained_classifier": false,
+    "all": {
+      "det_precision": 0.7374,
+      "det_recall": 0.7348,
+      "det_F1": 0.7361,
+      "MOTA": 0.4703,
+      "MOTP_m": 0.4967,
+      "IDF1": 0.6327,
+      "HOTA": 0.4718,
+      "DetA": 0.4059,
+      "AssA": 0.5538,
+      "IDSW": 178,
+      "Frag": 231,
+      "velocity_MAE": 0.5987,
+      "static_dynamic_accuracy": 0.9349
+    },
+    "dynamic": {
+      "det_precision": 0.7409,
+      "det_recall": 0.6322,
+      "det_F1": 0.6822,
+      "MOTA": 0.4285,
+      "MOTP_m": 0.4845,
+      "IDF1": 0.6029,
+      "HOTA": 0.4609,
+      "DetA": 0.384,
+      "AssA": 0.5588,
+      "IDSW": 122,
+      "Frag": 176,
+      "velocity_MAE": 0.6662,
+      "static_dynamic_accuracy": 1.0
+    },
+    "ego_velocity_error_mean": 0.1176,
+    "latency_ms_mean": 12.88,
+    "detection_static_dynamic_accuracy": 0.9036,
+    "radial_velocity_MAE": 0.2383
+  },
+  "DBSCAN without Doppler (x,y,z only)": {
+    "overrides": {
+      "clustering.use_doppler": false
+    },
+    "retrained_classifier": true,
+    "all": {
+      "det_precision": 0.7659,
+      "det_recall": 0.7341,
+      "det_F1": 0.7497,
+      "MOTA": 0.4486,
+      "MOTP_m": 0.5603,
+      "IDF1": 0.5879,
+      "HOTA": 0.4201,
+      "DetA": 0.3797,
+      "AssA": 0.4713,
+      "IDSW": 250,
+      "Frag": 283,
+      "velocity_MAE": 0.7394,
+      "static_dynamic_accuracy": 0.9244
+    },
+    "dynamic": {
+      "det_precision": 0.7873,
+      "det_recall": 0.6484,
+      "det_F1": 0.7111,
+      "MOTA": 0.408,
+      "MOTP_m": 0.5642,
+      "IDF1": 0.5503,
+      "HOTA": 0.402,
+      "DetA": 0.3564,
+      "AssA": 0.4596,
+      "IDSW": 198,
+      "Frag": 241,
+      "velocity_MAE": 0.8767,
+      "static_dynamic_accuracy": 1.0
+    },
+    "ego_velocity_error_mean": 0.1176,
+    "latency_ms_mean": 13.14,
+    "detection_static_dynamic_accuracy": 0.903,
+    "radial_velocity_MAE": 0.4483
+  },
+  "no ego-motion compensation": {
+    "overrides": {
+      "ego_motion.source": "none"
+    },
+    "retrained_classifier": true,
+    "all": {
+      "det_precision": 0.7231,
+      "det_recall": 0.7373,
+      "det_F1": 0.7301,
+      "MOTA": -0.081,
+      "MOTP_m": 1.0527,
+      "IDF1": 0.2295,
+      "HOTA": 0.1449,
+      "DetA": 0.1267,
+      "AssA": 0.1761,
+      "IDSW": 798,
+      "Frag": 670,
+      "velocity_MAE": 5.8885,
+      "static_dynamic_accuracy": 0.6648
+    },
+    "dynamic": {
+      "det_precision": 0.6439,
+      "det_recall": 0.6643,
+      "det_F1": 0.6539,
+      "MOTA": -0.2804,
+      "MOTP_m": 1.1172,
+      "IDF1": 0.1814,
+      "HOTA": 0.1148,
+      "DetA": 0.092,
+      "AssA": 0.154,
+      "IDSW": 542,
+      "Frag": 492,
+      "velocity_MAE": 6.2835,
+      "static_dynamic_accuracy": 1.0
+    },
+    "ego_velocity_error_mean": NaN,
+    "latency_ms_mean": 12.34,
+    "detection_static_dynamic_accuracy": 0.6739,
+    "radial_velocity_MAE": 8.7986
+  },
+  "ego velocity from odometry only": {
+    "overrides": {
+      "ego_motion.source": "odometry"
+    },
+    "retrained_classifier": true,
+    "all": {
+      "det_precision": 0.7376,
+      "det_recall": 0.7353,
+      "det_F1": 0.7364,
+      "MOTA": 0.4745,
+      "MOTP_m": 0.5022,
+      "IDF1": 0.6295,
+      "HOTA": 0.4672,
+      "DetA": 0.4082,
+      "AssA": 0.5403,
+      "IDSW": 175,
+      "Frag": 245,
+      "velocity_MAE": 0.576,
+      "static_dynamic_accuracy": 0.9382
+    },
+    "dynamic": {
+      "det_precision": 0.7415,
+      "det_recall": 0.6359,
+      "det_F1": 0.6847,
+      "MOTA": 0.438,
+      "MOTP_m": 0.4881,
+      "IDF1": 0.6066,
+      "HOTA": 0.4623,
+      "DetA": 0.388,
+      "AssA": 0.5559,
+      "IDSW": 122,
+      "Frag": 182,
+      "velocity_MAE": 0.6397,
+      "static_dynamic_accuracy": 1.0
+    },
+    "ego_velocity_error_mean": 0.1105,
+    "latency_ms_mean": 11.47,
+    "detection_static_dynamic_accuracy": 0.9096,
+    "radial_velocity_MAE": 0.2453
+  },
+  "ego velocity from Doppler only (no odometry prior)": {
+    "overrides": {
+      "ego_motion.source": "doppler_only"
+    },
+    "retrained_classifier": true,
+    "all": {
+      "det_precision": 0.7302,
+      "det_recall": 0.7337,
+      "det_F1": 0.7319,
+      "MOTA": 0.3453,
+      "MOTP_m": 0.5108,
+      "IDF1": 0.5453,
+      "HOTA": 0.4069,
+      "DetA": 0.3399,
+      "AssA": 0.4925,
+      "IDSW": 279,
+      "Frag": 314,
+      "velocity_MAE": 1.1533,
+      "static_dynamic_accuracy": 0.9213
+    },
+    "dynamic": {
+      "det_precision": 0.7581,
+      "det_recall": 0.581,
+      "det_F1": 0.6579,
+      "MOTA": 0.2829,
+      "MOTP_m": 0.4945,
+      "IDF1": 0.4919,
+      "HOTA": 0.3793,
+      "DetA": 0.3003,
+      "AssA": 0.4853,
+      "IDSW": 194,
+      "Frag": 246,
+      "velocity_MAE": 1.3763,
+      "static_dynamic_accuracy": 1.0
+    },
+    "ego_velocity_error_mean": 6.4624,
+    "latency_ms_mean": 13.13,
+    "detection_static_dynamic_accuracy": 0.8286,
+    "radial_velocity_MAE": 3.8116
+  },
+  "tracker without Doppler measurement": {
+    "overrides": {
+      "tracker.use_doppler": false
+    },
+    "retrained_classifier": false,
+    "all": {
+      "det_precision": 0.7374,
+      "det_recall": 0.7348,
+      "det_F1": 0.7361,
+      "MOTA": 0.3993,
+      "MOTP_m": 0.5552,
+      "IDF1": 0.5767,
+      "HOTA": 0.4146,
+      "DetA": 0.3663,
+      "AssA": 0.4746,
+      "IDSW": 289,
+      "Frag": 291,
+      "velocity_MAE": 1.4882,
+      "static_dynamic_accuracy": 0.88
+    },
+    "dynamic": {
+      "det_precision": 0.7409,
+      "det_recall": 0.6322,
+      "det_F1": 0.6822,
+      "MOTA": 0.3183,
+      "MOTP_m": 0.5502,
+      "IDF1": 0.5385,
+      "HOTA": 0.4014,
+      "DetA": 0.3353,
+      "AssA": 0.4865,
+      "IDSW": 215,
+      "Frag": 225,
+      "velocity_MAE": 1.6858,
+      "static_dynamic_accuracy": 1.0
+    },
+    "ego_velocity_error_mean": 0.1176,
+    "latency_ms_mean": 13.09,
+    "detection_static_dynamic_accuracy": 0.9036,
+    "radial_velocity_MAE": 0.2383
+  },
+  "tracker with heading re-fit of boxes": {
+    "overrides": {
+      "tracker.heading_refit": true
+    },
+    "retrained_classifier": false,
+    "all": {
+      "det_precision": 0.7374,
+      "det_recall": 0.7348,
+      "det_F1": 0.7361,
+      "MOTA": 0.4718,
+      "MOTP_m": 0.4729,
+      "IDF1": 0.6334,
+      "HOTA": 0.4774,
+      "DetA": 0.4148,
+      "AssA": 0.5546,
+      "IDSW": 167,
+      "Frag": 220,
+      "velocity_MAE": 0.5999,
+      "static_dynamic_accuracy": 0.9348
+    },
+    "dynamic": {
+      "det_precision": 0.7409,
+      "det_recall": 0.6322,
+      "det_F1": 0.6822,
+      "MOTA": 0.4278,
+      "MOTP_m": 0.4557,
+      "IDF1": 0.6023,
+      "HOTA": 0.4678,
+      "DetA": 0.3938,
+      "AssA": 0.5609,
+      "IDSW": 118,
+      "Frag": 170,
+      "velocity_MAE": 0.6854,
+      "static_dynamic_accuracy": 1.0
+    },
+    "ego_velocity_error_mean": 0.1176,
+    "latency_ms_mean": 13.9,
+    "detection_static_dynamic_accuracy": 0.9036,
+    "radial_velocity_MAE": 0.2383
+  },
+  "no classifier (no background rejection)": {
+    "overrides": {
+      "__no_classifier__": true
+    },
+    "retrained_classifier": false,
+    "all": {
+      "det_precision": 0.6292,
+      "det_recall": 0.7337,
+      "det_F1": 0.6774,
+      "MOTA": 0.2076,
+      "MOTP_m": 1.0255,
+      "IDF1": 0.5358,
+      "HOTA": 0.2871,
+      "DetA": 0.2041,
+      "AssA": 0.4492,
+      "IDSW": 214,
+      "Frag": 237,
+      "velocity_MAE": 0.6301,
+      "static_dynamic_accuracy": 0.9327
+    },
+    "dynamic": {
+      "det_precision": 0.7081,
+      "det_recall": 0.6042,
+      "det_F1": 0.652,
+      "MOTA": 0.2646,
+      "MOTP_m": 1.0734,
+      "IDF1": 0.5292,
+      "HOTA": 0.2739,
+      "DetA": 0.1883,
+      "AssA": 0.4424,
+      "IDSW": 146,
+      "Frag": 190,
+      "velocity_MAE": 0.7293,
+      "static_dynamic_accuracy": 1.0
+    },
+    "ego_velocity_error_mean": 0.1176,
+    "latency_ms_mean": 7.81,
+    "detection_static_dynamic_accuracy": 0.9013,
+    "radial_velocity_MAE": 0.2669
+  },
+  "min_hits = 1 (no confirmation delay)": {
+    "overrides": {
+      "tracker.min_hits": 1
+    },
+    "retrained_classifier": false,
+    "all": {
+      "det_precision": 0.7374,
+      "det_recall": 0.7348,
+      "det_F1": 0.7361,
+      "MOTA": 0.4462,
+      "MOTP_m": 0.5113,
+      "IDF1": 0.6241,
+      "HOTA": 0.4712,
+      "DetA": 0.4079,
+      "AssA": 0.55,
+      "IDSW": 234,
+      "Frag": 280,
+      "velocity_MAE": 0.6946,
+      "static_dynamic_accuracy": 0.9287
+    },
+    "dynamic": {
+      "det_precision": 0.7409,
+      "det_recall": 0.6322,
+      "det_F1": 0.6822,
+      "MOTA": 0.4052,
+      "MOTP_m": 0.5054,
+      "IDF1": 0.5979,
+      "HOTA": 0.4603,
+      "DetA": 0.3849,
+      "AssA": 0.5564,
+      "IDSW": 169,
+      "Frag": 227,
+      "velocity_MAE": 0.81,
+      "static_dynamic_accuracy": 1.0
+    },
+    "ego_velocity_error_mean": 0.1176,
+    "latency_ms_mean": 12.93,
+    "detection_static_dynamic_accuracy": 0.9036,
+    "radial_velocity_MAE": 0.2383
+  }
+}
